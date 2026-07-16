@@ -1,0 +1,1175 @@
+/* ==========================================================================
+   Formkurve — Coaching-Tracker
+   Eigenständiges Design: warmes „Notizbuch"-Papier im Hellmodus, tiefes
+   Tannengrün-Schwarz im Dunkelmodus. Zwei Akzente: Grün (Ernährung/Fokus)
+   und Bernstein (Training/Energie). Alles über CSS Custom Properties
+   steuerbar — [data-theme] auf <html> schaltet zwischen den Paletten um.
+   ========================================================================== */
+
+/* ---------- 1. Farbpaletten ---------- */
+
+:root {
+  color-scheme: light;
+
+  /* Flächen */
+  --bg: #f3efe6;
+  --bg-soft: #e9e3d5;
+  --surface: #fffdf8;
+  --surface-raised: #ffffff;
+  --border: rgba(28, 35, 30, 0.14);
+  --border-strong: rgba(28, 35, 30, 0.26);
+
+  /* Schrift */
+  --ink: #1e241f;
+  --ink-soft: #5b6459;
+  --ink-faint: #8b9389;
+
+  /* Akzente */
+  --accent: #0d7a5f;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(13, 122, 95, 0.12);
+  --accent-strong: #095c47;
+
+  --accent-2: #c46a1f;
+  --accent-2-soft: rgba(196, 106, 31, 0.14);
+
+  --danger: #b23b30;
+  --danger-soft: rgba(178, 59, 48, 0.12);
+
+  /* Effekte */
+  --shadow-sm: 0 1px 2px rgba(28, 35, 30, 0.08);
+  --shadow-md: 0 12px 28px -14px rgba(28, 35, 30, 0.35);
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+  --radius-pill: 999px;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+/* System-Präferenz als Default, solange kein expliziter Nutzer-Override gesetzt ist */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #10160f;
+    --bg-soft: #161d15;
+    --surface: #182019;
+    --surface-raised: #1d2620;
+    --border: rgba(233, 240, 231, 0.12);
+    --border-strong: rgba(233, 240, 231, 0.24);
+
+    --ink: #eef2ea;
+    --ink-soft: #a8b3a3;
+    --ink-faint: #78837a;
+
+    --accent: #37d6a3;
+    --accent-ink: #06231a;
+    --accent-soft: rgba(55, 214, 163, 0.16);
+    --accent-strong: #6ee8bd;
+
+    --accent-2: #f2a75c;
+    --accent-2-soft: rgba(242, 167, 92, 0.16);
+
+    --danger: #ff8a80;
+    --danger-soft: rgba(255, 138, 128, 0.14);
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 16px 32px -16px rgba(0, 0, 0, 0.7);
+  }
+}
+
+/* Expliziter Nutzer-Override — gewinnt immer gegen die System-Präferenz */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #10160f;
+  --bg-soft: #161d15;
+  --surface: #182019;
+  --surface-raised: #1d2620;
+  --border: rgba(233, 240, 231, 0.12);
+  --border-strong: rgba(233, 240, 231, 0.24);
+
+  --ink: #eef2ea;
+  --ink-soft: #a8b3a3;
+  --ink-faint: #78837a;
+
+  --accent: #37d6a3;
+  --accent-ink: #06231a;
+  --accent-soft: rgba(55, 214, 163, 0.16);
+  --accent-strong: #6ee8bd;
+
+  --accent-2: #f2a75c;
+  --accent-2-soft: rgba(242, 167, 92, 0.16);
+
+  --danger: #ff8a80;
+  --danger-soft: rgba(255, 138, 128, 0.14);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 16px 32px -16px rgba(0, 0, 0, 0.7);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+/* ---------- 2. Reset & Grundlagen ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse 900px 500px at 15% -10%, var(--accent-soft), transparent 60%),
+    var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+h1, h2, h3, p {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+input {
+  font: inherit;
+}
+
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: auto;
+  background: var(--accent);
+  color: var(--accent-ink);
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--radius-sm);
+  z-index: 100;
+}
+
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* ---------- 3. Layout-Gerüst ---------- */
+
+.app-shell {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 1rem 1rem calc(6.5rem + env(safe-area-inset-bottom)) 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-height: 100vh;
+}
+
+/* ---------- 4. Kopfbereich ---------- */
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.25rem 0.15rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.brand-mark {
+  width: 38px;
+  height: 38px;
+  flex: none;
+}
+
+.brand-mark-bg {
+  fill: var(--accent);
+}
+
+.brand-mark-line {
+  color: var(--accent-ink);
+}
+
+.brand-mark-dot {
+  fill: var(--accent-ink);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.brand-name {
+  font-size: 1.28rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.brand-tagline {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- 5. Buttons & Steuerelemente ---------- */
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.icon-button:hover {
+  border-color: var(--border-strong);
+}
+
+.icon-button:active {
+  transform: scale(0.94);
+}
+
+.icon-button-ghost {
+  background: transparent;
+  box-shadow: none;
+}
+
+.icon {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tab-button .icon {
+  width: 22px;
+  height: 22px;
+}
+
+/* Sonne/Mond-Umschalter: nur ein Icon zeigen, passend zum aktuellen Schema */
+#theme-toggle .icon-moon {
+  display: none;
+}
+
+[data-theme="dark"] #theme-toggle .icon-sun {
+  display: none;
+}
+
+[data-theme="dark"] #theme-toggle .icon-moon {
+  display: block;
+}
+
+.pill-button {
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  color: var(--ink);
+  padding: 0.55rem 1rem;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+  white-space: nowrap;
+}
+
+.pill-button:hover {
+  border-color: var(--border-strong);
+}
+
+.pill-button:active {
+  transform: scale(0.96);
+}
+
+/* ---------- 6. Datumsauswahl ---------- */
+
+.date-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 0.6rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.date-display {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.1rem;
+  position: relative;
+}
+
+.date-input-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.date-input {
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: center;
+  padding: 0.2rem 0.4rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.date-input:hover {
+  background: var(--bg-soft);
+}
+
+.date-readable {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+
+/* ---------- 7. Tab-Navigation ---------- */
+/* Mobil: fixierte App-artige Tableiste unten. Ab Tablet-Breite: normale
+   Segmented-Control-Leiste im Fluss der Seite. */
+
+.tab-nav {
+  display: flex;
+  gap: 0.25rem;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  padding: 0.5rem max(0.5rem, calc((100vw - 720px) / 2)) calc(0.5rem + env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(10px) saturate(1.1);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+  border-top: 1px solid var(--border);
+}
+
+.tab-button {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  border: none;
+  background: transparent;
+  color: var(--ink-faint);
+  padding: 0.4rem 0.25rem 0.35rem;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  transition: color 0.15s ease;
+}
+
+.tab-button[aria-selected="true"] {
+  color: var(--accent);
+}
+
+.tab-button:hover {
+  color: var(--ink);
+}
+
+.tab-button[aria-selected="true"]:hover {
+  color: var(--accent);
+}
+
+/* Positions-Indikator wird nur auf breiten Screens sichtbar/eingeblendet */
+.tab-indicator {
+  display: none;
+}
+
+/* ---------- 8. Hauptinhalt & Platzhalter-Karten ---------- */
+
+.app-main {
+  flex: 1;
+}
+
+.tab-panel {
+  animation: panel-in 0.18s ease;
+}
+
+.tab-panel[hidden] {
+  display: none;
+}
+
+@keyframes panel-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.placeholder-text {
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+.placeholder-text code {
+  font-family: var(--font-mono);
+  background: var(--bg-soft);
+  padding: 0.1em 0.4em;
+  border-radius: 6px;
+  font-size: 0.85em;
+}
+
+.placeholder-text strong {
+  color: var(--ink);
+}
+
+/* ---------- 9. Tab Ernährung (T3.3) ---------- */
+
+.tab-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.15rem 1.1rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.section-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 1.02rem;
+  font-weight: 800;
+  margin-bottom: 0.85rem;
+}
+
+.section-hint {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* Tagesbilanz: Fortschrittsbalken je Makro */
+
+.macro-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.macro-row-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.3rem;
+  font-size: 0.85rem;
+}
+
+.macro-label {
+  font-weight: 700;
+}
+
+.macro-value {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.macro-ziel {
+  color: var(--ink-faint);
+  font-weight: 400;
+}
+
+.macro-track {
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.macro-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--ink-faint);
+  transition: width 0.25s ease, background-color 0.15s ease;
+}
+
+.macro-row.status-ok .macro-fill { background: var(--accent); }
+.macro-row.status-neutral .macro-fill { background: var(--ink-faint); }
+.macro-row.status-warnung .macro-fill { background: var(--accent-2); }
+.macro-row.status-kritisch .macro-fill { background: var(--danger); }
+.macro-row.status-kritisch .macro-value { color: var(--danger); }
+.macro-row.status-warnung .macro-value { color: var(--accent-2); }
+
+/* Mahlzeiten-Karten (4 feste Slots) */
+
+.mahlzeiten-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.7rem;
+}
+
+.mahlzeit-karte {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 0.9rem;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.mahlzeit-karte.ist-abgehakt {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.mahlzeit-checkbox {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  margin-top: 0.1rem;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.mahlzeit-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.mahlzeit-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.3rem 0.6rem;
+}
+
+.mahlzeit-titel {
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.mahlzeit-badge {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.mahlzeit-detail {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+
+.mahlzeit-override {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--border);
+}
+
+.mini-field {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.72rem;
+  color: var(--ink-faint);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.mini-number-input {
+  width: 4.4rem;
+  padding: 0.3rem 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  text-align: right;
+}
+
+.mahlzeit-hinweis {
+  font-size: 0.72rem;
+  color: var(--ink-faint);
+  font-style: italic;
+}
+
+.link-button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--accent);
+  text-decoration: underline;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Zusatz/Puffer — variable Einträge */
+
+.variable-leer {
+  font-size: 0.85rem;
+  color: var(--ink-faint);
+  margin-bottom: 0.75rem;
+}
+
+.variable-liste {
+  list-style: none;
+  margin: 0 0 0.9rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.variable-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.55rem 0.7rem;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.variable-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.variable-label {
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.variable-werte {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+
+.variable-notiz {
+  font-size: 0.75rem;
+  color: var(--ink-faint);
+  font-style: italic;
+}
+
+.btn-remove {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  color: var(--danger);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.btn-remove:hover {
+  border-color: var(--danger);
+}
+
+.variable-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--border);
+}
+
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  flex: 1 1 110px;
+}
+
+.form-field-small {
+  flex: 0 1 80px;
+}
+
+.form-field-grow {
+  flex: 2 1 200px;
+}
+
+.form-field input {
+  padding: 0.55rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--ink);
+  font-size: 0.88rem;
+  font-weight: 400;
+}
+
+.btn-add {
+  align-self: flex-end;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: none;
+  padding: 0.6rem 1.15rem;
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-add:active {
+  transform: scale(0.97);
+}
+
+/* Freier Abend */
+
+.freier-abend-card p {
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+  margin-bottom: 0.75rem;
+  line-height: 1.5;
+}
+
+.pill-button-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
+.pill-button[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (min-width: 560px) {
+  .mahlzeiten-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ---------- 10. Tab Training (T3.4) ---------- */
+/* Nutzt dieselben .card/.section-heading/.form-field/.btn-add/.btn-remove/
+   .pill-button/.mini-number-input-Bausteine wie Ernährung, dazu Bernstein
+   (--accent-2) als Trainings-Akzent statt Grün. */
+
+.einheit-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.6rem;
+}
+
+.form-field select {
+  padding: 0.55rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--ink);
+  font-size: 0.88rem;
+}
+
+.einheiten-liste {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.einheiten-leer {
+  font-size: 0.85rem;
+  color: var(--ink-faint);
+  padding: 0.15rem 0.05rem;
+}
+
+.einheit-karte {
+  border-left: 3px solid var(--accent-2);
+}
+
+.einheit-kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.85rem;
+}
+
+.einheit-typ-badge {
+  font-weight: 800;
+  font-size: 0.82rem;
+  padding: 0.32rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--accent-2-soft);
+  color: var(--accent-2);
+}
+
+/* Kraft-Übungen */
+
+.uebungen-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.uebung-row {
+  padding: 0.7rem 0.75rem;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.uebung-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.2rem 0.6rem;
+  margin-bottom: 0.35rem;
+}
+
+.uebung-name {
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.uebung-ziel {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+
+.uebung-hinweis {
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+  font-style: italic;
+  margin: 0 0 0.5rem;
+}
+
+.satz-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.satz-feld {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.satz-nr {
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--ink-faint);
+  width: 1.3rem;
+}
+
+.satz-mal {
+  color: var(--ink-faint);
+  font-size: 0.8rem;
+}
+
+.satz-feld .mini-number-input {
+  width: 3.6rem;
+}
+
+.uebung-vorschlag {
+  margin: 0.55rem 0 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.4rem 0.65rem;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+/* Lauf / BJJ Felder + gemeinsame Notiz */
+
+.checkbox-field {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.85rem;
+  margin-top: 0.6rem;
+  cursor: pointer;
+  color: var(--ink-soft);
+}
+
+.checkbox-field input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: var(--accent-2);
+  cursor: pointer;
+}
+
+.einheit-notiz-feld {
+  margin-top: 0.9rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--border);
+}
+
+/* Deload */
+
+.deload-status {
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin-bottom: 0.5rem;
+}
+
+.deload-status.status-ok { color: var(--accent); }
+.deload-status.status-warnung { color: var(--accent-2); }
+.deload-status.status-kritisch { color: var(--danger); }
+.deload-status.status-neutral { color: var(--ink-soft); }
+
+.deload-erinnerung {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent-2);
+  background: var(--accent-2-soft);
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-sm);
+  margin-bottom: 0.85rem;
+}
+
+/* ---------- 11. Tab Export (T3.5) ---------- */
+/* Nutzt dieselben .card/.section-heading/.btn-add/.link-button-Bausteine wie
+   Ernährung/Training, dazu Radio-Gruppen (Zeitraum/Format) und eine
+   optionale Klartext-Vorschau des generierten Markdown/JSON. */
+
+.export-hint {
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+  margin-bottom: 1rem;
+}
+
+.export-hint code {
+  font-family: var(--font-mono);
+  background: var(--bg-soft);
+  padding: 0.1em 0.4em;
+  border-radius: 6px;
+  font-size: 0.85em;
+}
+
+.export-fieldset {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.7rem 0.85rem 0.85rem;
+  margin: 0 0 0.85rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.1rem;
+}
+
+.export-fieldset legend {
+  padding: 0 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.radio-field {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.radio-field input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.export-aktionen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 0.3rem;
+}
+
+.export-vorschau {
+  margin-top: 1rem;
+  max-height: 380px;
+  overflow: auto;
+  background: var(--bg-soft);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--ink);
+}
+
+/* ---------- 12. Fußbereich ---------- */
+
+.app-footer {
+  text-align: center;
+  padding: 0.5rem 0.5rem 0;
+}
+
+.app-footer p {
+  font-size: 0.72rem;
+  color: var(--ink-faint);
+}
+
+/* ---------- 13. Responsive: ab Tablet-Breite ---------- */
+
+@media (min-width: 640px) {
+  .app-shell {
+    padding: 1.75rem 1.5rem 2.5rem;
+    gap: 1.25rem;
+  }
+
+  .brand-name {
+    font-size: 1.45rem;
+  }
+
+  /* Tab-Leiste verlässt den fixierten Boden-Modus und wird ein normaler,
+     eigenständig gestalteter Segmented-Control-Streifen im Seitenfluss. */
+  .tab-nav {
+    position: static;
+    padding: 0.35rem;
+    background: var(--bg-soft);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    gap: 0.25rem;
+  }
+
+  .tab-button {
+    flex-direction: row;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.65rem 1rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.88rem;
+  }
+
+  .tab-button[aria-selected="true"] {
+    background: var(--surface-raised);
+    color: var(--accent);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .app-shell {
+    padding-bottom: 2.5rem;
+  }
+
+  .card {
+    padding: 1.5rem 1.4rem;
+  }
+
+  .section-heading {
+    font-size: 1.1rem;
+  }
+}
+
+@media (min-width: 900px) {
+  .app-shell {
+    max-width: 820px;
+  }
+}
+
+/* ---------- 14. Reduzierte Bewegung respektieren ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
